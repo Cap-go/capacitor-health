@@ -27,7 +27,7 @@ Build the plugin web assets and generate plugin API documentation using [`@capac
 
 It will compile the TypeScript code from `src/` into ESM JavaScript in `dist/esm/`. These files are used in apps with bundlers when your plugin is imported.
 
-Then, Rollup will bundle the code into a single file at `dist/plugin.js`. This file is used in apps without bundlers by including it as a script in `index.html`.
+The published package is ESM only (`"type": "module"`, `types` plus `import` in `exports`). There is no Rollup bundle, no CommonJS build, and no script-tag IIFE output.
 
 #### `npm run verify`
 
