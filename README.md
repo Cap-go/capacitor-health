@@ -1,13 +1,15 @@
-# @capgo/capacitor-health
+# Capacitor Health Plugin: HealthKit and Health Connect
 
 Read and write health data with Apple HealthKit on iOS and Health Connect on Android through one API. Build fitness, wellness and medical apps once.
+
+`@capgo/capacitor-health` is a Capacitor plugin for iOS and Android, usable in Ionic and plain Capacitor apps.
 
 <a href="https://capgo.app/?ref=plugin_health"><img src="https://capgo.app/readme-banner.svg?repo=Cap-go/capacitor-health" alt="Capgo - Build Capacitor apps with AI, ship updates instantly" /></a>
 
 <div align="center">
   <p><b>Capgo</b>: push fixes to your Capacitor users in minutes, build signed iOS and Android apps without a Mac, and roll back in one click.</p>
   <h2><a href="https://capgo.app/register/?ref=plugin_health">➡️ Get started for free</a></h2>
-  <p>14-day unlimited free trial. No credit card required</p>
+  <p>14-day free trial. No credit card required</p>
 </div>
 
 > 🤖 **Building with an AI coding agent?** Install [Capgo skills](https://capgo.app/skills/?ref=plugin_health) so Claude Code, Codex, Cursor, Copilot, or Gemini CLI know how to install and use `@capgo/capacitor-health` in your Capacitor app: `npx skills add Cap-go/capgo-skills`. Then ask your agent: *"Add @capgo/capacitor-health to my Capacitor app and wire it up."* [Agent setup guides](https://capgo.app/agents/?ref=plugin_health) · [Hosted MCP](https://capgo.app/docs/ai/mcp/?ref=plugin_health)
@@ -53,9 +55,13 @@ Perfect for fitness apps, health trackers, wellness platforms, and medical appli
 
 ## Documentation
 
-The most complete doc is available here: https://capgo.app/docs/plugins/health/
+Read the full [Capacitor Health plugin documentation](https://capgo.app/docs/plugins/health/) on the Capgo docs, or start with the [Capacitor Health getting started guide](https://capgo.app/docs/plugins/health/getting-started/).
 
-## Compatibility
+Moving from Cordova? Follow the [cordova-plugin-health to Capacitor migration guide](https://capgo.app/blog/cordova-plugin-health-alternative/). Still on Google Fit? Read the [Google Fit to Health Connect migration guide for Capacitor](https://capgo.app/blog/google-fit-to-health-connect-migration-in-capacitor/).
+
+<a id="compatibility"></a>
+
+## Capacitor version compatibility
 
 | Plugin version | Capacitor compatibility | Maintained |
 | -------------- | ----------------------- | ---------- |
@@ -67,20 +73,9 @@ The most complete doc is available here: https://capgo.app/docs/plugins/health/
 
 > **Note:** The major version of this plugin follows the major version of Capacitor. Use the version that matches your Capacitor installation (e.g., plugin v9 for Capacitor 9). Only the latest major version is actively maintained.
 
-## Migrating from v8 to v9
+<a id="install"></a>
 
-v9 of `@capgo/capacitor-health` targets Capacitor 9. Update Capacitor and this plugin together, then sync the native projects:
-
-```bash
-npm install @capacitor/core@^9.0.0 @capacitor/cli@^9.0.0 @capacitor/ios@^9.0.0 @capacitor/android@^9.0.0 @capgo/capacitor-health@^9.0.0
-npx cap sync
-```
-
-Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compileSdk 37. Follow the official [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) for the app side changes.
-
-No plugin API was removed: the JavaScript API of v9 is the same as v8.
-
-## Install
+## Install the Capacitor Health plugin
 
 You can use our AI-Assisted Setup to install the plugin. Add the Capgo skills to your AI tool using the following command:
 
@@ -101,7 +96,9 @@ npm install @capgo/capacitor-health
 npx cap sync
 ```
 
-## iOS Setup
+<a id="ios-setup"></a>
+
+## iOS setup: Apple HealthKit
 
 1. Open your Capacitor application's Xcode workspace and enable the **HealthKit** capability.
 2. Provide usage descriptions in `Info.plist` (update the copy for your product):
@@ -113,7 +110,9 @@ npx cap sync
 <string>This app writes new health entries that you explicitly create.</string>
 ```
 
-## Android Setup
+<a id="android-setup"></a>
+
+## Android setup: Health Connect
 
 This plugin now uses [Health Connect](https://developer.android.com/health-and-fitness/guides/health-connect) instead of Google Fit. Make sure your app meets the requirements below:
 
@@ -427,7 +426,22 @@ hr.forEach(sample => {
 
 **Note:** Aggregated queries are not supported for sleep, respiratory rate, oxygen saturation, heart rate variability, and VO2 max data types. These measurements should use `readSamples()`, not `queryAggregated()`. Aggregation is supported for: steps, distance, calories, dietary water, dietary energy consumed, dietary protein (Android only), heart rate, weight, and resting heart rate.
 
-## API
+## Migrating from v8 to v9
+
+v9 of `@capgo/capacitor-health` targets Capacitor 9. Update Capacitor and this plugin together, then sync the native projects:
+
+```bash
+npm install @capacitor/core@^9.0.0 @capacitor/cli@^9.0.0 @capacitor/ios@^9.0.0 @capacitor/android@^9.0.0 @capgo/capacitor-health@^9.0.0
+npx cap sync
+```
+
+Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compileSdk 37. Follow the official [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) for the app side changes.
+
+No plugin API was removed: the JavaScript API of v9 is the same as v8.
+
+<a id="api"></a>
+
+## Capacitor Health plugin API
 
 <docgen-index>
 
@@ -633,23 +647,23 @@ Supported on iOS (HealthKit) and Android (Health Connect).
 
 #### AuthorizationStatus
 
-| Prop                          | Type                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| ----------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`readAuthorized`**          | <code>HealthDataType[]</code> |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **`readDenied`**              | <code>HealthDataType[]</code> |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **`writeAuthorized`**         | <code>HealthDataType[]</code> |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **`writeDenied`**             | <code>HealthDataType[]</code> |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| **`historyAccessAuthorized`** | <code>boolean</code>          | Android only: whether the `READ_HEALTH_DATA_HISTORY` permission is granted. Only present when `requestHistoryAccess` was set on the request; omitted otherwise and always omitted on iOS. Always `false` when `historyAccessAvailable` is `false`, since an unsupported provider can never grant the permission.                                                                                                                                                                                                       |
-| **`historyAccessAvailable`**  | <code>boolean</code>          | Android only: whether the connected Health Connect provider supports the `READ_HEALTH_DATA_HISTORY` permission at all. Only present when `requestHistoryAccess` was set on the request; omitted otherwise and always omitted on iOS. `false` means the provider is too old (pre Android 14 extension 13 / Health Connect APK 171302) to ever grant history access — distinct from the user simply denying it. Use it to avoid re-prompting and to message the user that history access is unavailable on their device. |
+| Prop                          | Type                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **`readAuthorized`**          | <code>HealthDataType[]</code> |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **`readDenied`**              | <code>HealthDataType[]</code> |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **`writeAuthorized`**         | <code>HealthDataType[]</code> |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **`writeDenied`**             | <code>HealthDataType[]</code> |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| **`historyAccessAuthorized`** | <code>boolean</code>          | Android only: whether the `READ_HEALTH_DATA_HISTORY` permission is granted. Only present when `requestHistoryAccess` was set on the request; omitted otherwise and always omitted on iOS. Always `false` when `historyAccessAvailable` is `false`, since an unsupported provider can never grant the permission.                                                                                                                                                                                                               |
+| **`historyAccessAvailable`**  | <code>boolean</code>          | Android only: whether the connected Health Connect provider supports the `READ_HEALTH_DATA_HISTORY` permission at all. Only present when `requestHistoryAccess` was set on the request; omitted otherwise and always omitted on iOS. `false` means the provider is too old (pre Android 14 extension 13 / Health Connect APK 171302) to ever grant history access, which is distinct from the user simply denying it. Use it to avoid re-prompting and to message the user that history access is unavailable on their device. |
 
 
 #### AuthorizationOptions
 
-| Prop                       | Type                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| -------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **`read`**                 | <code>HealthDataType[]</code> | Data types that should be readable after authorization.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| **`write`**                | <code>HealthDataType[]</code> | Data types that should be writable after authorization.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| **`requestHistoryAccess`** | <code>boolean</code>          | Android only: also request the `READ_HEALTH_DATA_HISTORY` permission in the same Health Connect permission sheet. Without it, Health Connect caps reads to roughly the last 30 days; granting it lets you read older data. The consuming app must also declare the permission in its `AndroidManifest.xml`: `&lt;uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" /&gt;` The permission only exists on sufficiently new Health Connect providers (Android 14 extension 13+ or Health Connect APK 171302+). On older but otherwise supported providers it is silently skipped — the normal read/write scopes are still requested — and the returned status reports `historyAccessAvailable: false`. Ignored on iOS (HealthKit has no equivalent permission and no 30-day read cap). |
+| Prop                       | Type                          | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| -------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **`read`**                 | <code>HealthDataType[]</code> | Data types that should be readable after authorization.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **`write`**                | <code>HealthDataType[]</code> | Data types that should be writable after authorization.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| **`requestHistoryAccess`** | <code>boolean</code>          | Android only: also request the `READ_HEALTH_DATA_HISTORY` permission in the same Health Connect permission sheet. Without it, Health Connect caps reads to roughly the last 30 days; granting it lets you read older data. The consuming app must also declare the permission in its `AndroidManifest.xml`: `&lt;uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" /&gt;` The permission only exists on sufficiently new Health Connect providers (Android 14 extension 13+ or Health Connect APK 171302+). On older but otherwise supported providers it is silently skipped (the normal read/write scopes are still requested) and the returned status reports `historyAccessAvailable: false`. Ignored on iOS (HealthKit has no equivalent permission and no 30-day read cap). |
 
 
 #### ReadSamplesResult
