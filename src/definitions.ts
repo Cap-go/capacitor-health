@@ -65,7 +65,7 @@ export interface AuthorizationOptions {
    *
    * The permission only exists on sufficiently new Health Connect providers (Android 14
    * extension 13+ or Health Connect APK 171302+). On older but otherwise supported
-   * providers it is silently skipped — the normal read/write scopes are still requested —
+   * providers it is silently skipped (the normal read/write scopes are still requested)
    * and the returned status reports `historyAccessAvailable: false`.
    *
    * Ignored on iOS (HealthKit has no equivalent permission and no 30-day read cap).
@@ -91,7 +91,7 @@ export interface AuthorizationStatus {
    * was set on the request; omitted otherwise and always omitted on iOS.
    *
    * `false` means the provider is too old (pre Android 14 extension 13 / Health Connect APK
-   * 171302) to ever grant history access — distinct from the user simply denying it. Use it
+   * 171302) to ever grant history access, which is distinct from the user simply denying it. Use it
    * to avoid re-prompting and to message the user that history access is unavailable on their
    * device.
    */
