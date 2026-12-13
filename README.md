@@ -435,7 +435,6 @@ hr.forEach(sample => {
 If you only need one isolated capability from this plugin without the full feature set:
 
 - [`@capgo/capacitor-pedometer`](https://github.com/Cap-go/capacitor-pedometer) ([docs](https://capgo.app/docs/plugins/pedometer/)) — Focused alternative if you only need Reading step count, distance walked, and floors climbed. Lightweight direct hardware pedometer (`CMPedometer` / Android step counter) with live step updates, pace, and cadence—no HealthKit entitlement or Health Connect app installation required.
-
 <!-- capgo-related-plugins:end -->
 
 ## API
