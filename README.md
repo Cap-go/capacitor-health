@@ -439,6 +439,16 @@ Capacitor 9 needs Node.js 24+, iOS 16+ (Xcode 27) and Android minSdk 26 / compil
 
 No plugin API was removed: the JavaScript API of v9 is the same as v8.
 
+<!-- capgo-related-plugins:start -->
+## Related Capgo Plugins
+
+### Looking for a smaller, single-purpose plugin?
+
+If you only need one isolated capability from this plugin without the full feature set:
+
+- [`@capgo/capacitor-pedometer`](https://github.com/Cap-go/capacitor-pedometer) ([docs](https://capgo.app/docs/plugins/pedometer/)) — Focused alternative if you only need Reading step count, distance walked, and floors climbed. Lightweight direct hardware pedometer (`CMPedometer` / Android step counter) with live step updates, pace, and cadence—no HealthKit entitlement or Health Connect app installation required.
+<!-- capgo-related-plugins:end -->
+
 <a id="api"></a>
 
 ## Capacitor Health plugin API
@@ -832,7 +842,9 @@ Stage-level sleep segment emitted for sleep samples when platform data is availa
 
 Construct a type with a set of properties K of type T
 
-<code>{ [P in K]: T; }</code>
+<code>{
+ [P in K]: T;
+ }</code>
 
 
 #### WorkoutType
@@ -849,7 +861,9 @@ Construct a type with a set of properties K of type T
 
 Make all properties in T optional
 
-<code>{ [P in keyof T]?: T[P]; }</code>
+<code>{
+ [P in keyof T]?: T[P];
+ }</code>
 
 
 #### AggregationType

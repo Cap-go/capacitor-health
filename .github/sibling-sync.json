@@ -1,0 +1,18 @@
+{
+  "selfRepo": "Cap-go/capacitor-health",
+  "selfPlugin": "@capgo/capacitor-health",
+  "peers": [
+    {
+      "peerRepo": "Cap-go/capacitor-pedometer",
+      "peerBranch": "main",
+      "peerPlugin": "@capgo/capacitor-pedometer",
+      "role": "parent",
+      "sharedScope": [
+        "Step count, distance, and floors climbed tracking"
+      ],
+      "outOfScope": [],
+      "lastReviewedPeerSha": "2d1e22d69842fc21e0019568e985e70b3d30a607",
+      "recordedAt": "2026-12-11T12:00:00.000Z"
+    }
+  ]
+}
