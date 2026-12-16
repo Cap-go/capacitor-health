@@ -1,3 +1,5 @@
+<a id="capgocapacitor-health"></a>
+
 # Capacitor Health Plugin: HealthKit and Health Connect
 
 Read and write health data with Apple HealthKit on iOS and Health Connect on Android through one API. Build fitness, wellness and medical apps once.
