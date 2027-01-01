@@ -28,6 +28,7 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeParseException
 import kotlin.math.roundToLong
 import kotlin.reflect.KClass
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
@@ -454,6 +455,8 @@ class WorkoutWriter {
     }
 
     companion object {
+        private const val TAG = "HealthWorkoutWriter"
+
         // Limits enforced by Health Connect itself: HeartRateRecord.Sample, DistanceRecord.MAX_DISTANCE
         // and ActiveCaloriesBurnedRecord.MAX_ENERGY. Checked here so the error names the option.
         private const val MIN_BPM = 1.0
