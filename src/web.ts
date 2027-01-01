@@ -16,7 +16,7 @@ import type {
   SaveWorkoutOptions,
   SaveWorkoutResult,
   WriteSampleOptions,
-} from './definitions';
+} from './definitions.js';
 
 export class HealthWeb extends WebPlugin implements HealthPlugin {
   async isAvailable(): Promise<AvailabilityResult> {
