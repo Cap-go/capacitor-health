@@ -18,8 +18,9 @@ import org.json.JSONObject
  *
  * Health Connect only lets an app delete its own records and needs the type's write permission.
  * `deleteRecords` does not report how many records it deleted, so the result is the number of ids
- * requested. The requested ids are passed as given: Health Connect documents that an id matching
- * no record fails the whole call (the platform on Android 14+ ignores it).
+ * requested. Ids matching no record are skipped (see [deleteIds]); on Android 13 and lower Health
+ * Connect reports them as `RemoteException`, which fails the whole batch, so the ids are then retried
+ * one by one.
  */
 class SampleDeleter {
 
@@ -109,7 +110,15 @@ class SampleDeleter {
         }.distinct()
     }
 
-    /** Batch delete first; per-id fallback only when the batch fails on missing records. */
+    /**
+     * Batch delete first; per-id fallback only when the batch fails on missing records.
+     *
+     * Missing-id behavior: ids that match no record are skipped, and the other requested ids are still
+     * deleted. Android 14+ ignores missing ids (or reports [IllegalArgumentException]); Android 13 and
+     * lower report them as [RemoteException], the same type Health Connect uses for IPC and transport
+     * failures. To tell them apart, a [RemoteException] is only treated as a missing id when a follow-up
+     * Health Connect call ([transportAlive]) succeeds; otherwise the original exception propagates.
+     */
     private suspend fun deleteIds(
         client: HealthConnectClient,
         recordClass: KClass<out Record>,
@@ -121,23 +130,33 @@ class SampleDeleter {
         }
         try {
             client.deleteRecords(recordClass, platformIds, clientRecordIds)
+            return
         } catch (e: CancellationException) {
             throw e
-        } catch (_: RemoteException) {
-            platformIds.forEach { id -> deleteId(client, recordClass, platformId = id, clientRecordId = null) }
-            clientRecordIds.forEach { id -> deleteId(client, recordClass, platformId = null, clientRecordId = id) }
+        } catch (e: RemoteException) {
+            if (!transportAlive(client)) {
+                throw e
+            }
         } catch (_: IllegalArgumentException) {
-            platformIds.forEach { id -> deleteId(client, recordClass, platformId = id, clientRecordId = null) }
-            clientRecordIds.forEach { id -> deleteId(client, recordClass, platformId = null, clientRecordId = id) }
+            // Missing id reported as an argument error: fall back to per-id deletes below.
         }
+        var remoteFailure: RemoteException? = null
+        platformIds.forEach { id ->
+            deleteId(client, recordClass, platformId = id, clientRecordId = null)?.let { remoteFailure = it }
+        }
+        clientRecordIds.forEach { id ->
+            deleteId(client, recordClass, platformId = null, clientRecordId = id)?.let { remoteFailure = it }
+        }
+        remoteFailure?.let { if (!transportAlive(client)) throw it }
     }
 
+    /** Returns the [RemoteException] of a failed single-id delete (missing id or IPC failure), else null. */
     private suspend fun deleteId(
         client: HealthConnectClient,
         recordClass: KClass<out Record>,
         platformId: String?,
         clientRecordId: String?,
-    ) {
+    ): RemoteException? {
         try {
             client.deleteRecords(
                 recordClass,
@@ -147,10 +166,22 @@ class SampleDeleter {
         } catch (e: CancellationException) {
             throw e
         } catch (_: IllegalArgumentException) {
-            // Missing id (Android 14+ may report this in single-id deletes).
-        } catch (_: RemoteException) {
-            // Missing clientRecordId on older Health Connect providers in per-id fallback only.
+            // Missing id reported as an argument error.
+        } catch (e: RemoteException) {
+            // Missing id on Android 13 and lower, or an IPC failure: the caller checks the transport.
+            return e
         }
+        return null
+    }
+
+    /** True when Health Connect still answers, so a preceding [RemoteException] was a missing id. */
+    private suspend fun transportAlive(client: HealthConnectClient): Boolean = try {
+        client.permissionController.getGrantedPermissions()
+        true
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        false
     }
 
     companion object {
