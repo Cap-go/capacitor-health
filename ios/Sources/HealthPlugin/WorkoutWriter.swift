@@ -268,19 +268,22 @@ final class WorkoutWriter {
         return isCompanionSyncIdentifier(sync, clientRecordId: clientRecordId)
     }
 
+    /// Key of a companion in [expectedSyncIdentifiers]: HealthKit only replaces an object with the same sync
+    /// identifier within one type, so a `<id>:distance` cycling sample does not replace a walking/running one.
+    static func companionKey(type: HKObjectType, syncIdentifier: String) -> String {
+        return "\(type.identifier)|\(syncIdentifier)"
+    }
+
     private static func expectedSyncIdentifiers(for input: WorkoutInput, plan: SavePlan) -> Set<String> {
         var ids = Set<String>()
-        if let clientRecordId = input.clientRecordId {
-            ids.insert(clientRecordId)
-        }
         for sample in plan.samples {
             if let sync = sample.metadata?[HKMetadataKeySyncIdentifier] as? String {
-                ids.insert(sync)
+                ids.insert(companionKey(type: sample.sampleType, syncIdentifier: sync))
             }
         }
-        if let routeMetadata = plan.routeMetadata,
+        if !plan.route.isEmpty, let routeMetadata = plan.routeMetadata,
            let sync = routeMetadata[HKMetadataKeySyncIdentifier] as? String {
-            ids.insert(sync)
+            ids.insert(companionKey(type: HKSeriesType.workoutRoute(), syncIdentifier: sync))
         }
         return ids
     }
@@ -312,7 +315,7 @@ final class WorkoutWriter {
                       let sync = sample.metadata?[HKMetadataKeySyncIdentifier] as? String else {
                     return false
                 }
-                return !expected.contains(sync)
+                return !expected.contains(WorkoutWriter.companionKey(type: type, syncIdentifier: sync))
             }
             self.findStaleCompanions(
                 types: types.dropFirst(),
@@ -708,14 +711,18 @@ enum SyncMetadata {
 }
 
 /// Hands out strictly increasing sync versions. Thread-safe, since plugin calls can run on different threads.
+/// The last version is persisted, so a save after an app restart with the clock moved back still gets a
+/// higher version than the object it replaces.
 private final class SyncVersionCounter: @unchecked Sendable {
+    private static let storeKey = "app.capgo.plugin.health.lastSyncVersion"
     private let lock = NSLock()
-    private var last: Int64 = 0
+    private var last: Int64 = Int64(UserDefaults.standard.double(forKey: SyncVersionCounter.storeKey))
 
     func next(now: Int64) -> Int64 {
         lock.lock()
         defer { lock.unlock() }
         last = max(now, last + 1)
+        UserDefaults.standard.set(Double(last), forKey: SyncVersionCounter.storeKey)
         return last
     }
 }

@@ -30,6 +30,11 @@ class HealthPlugin : Plugin() {
     private val pluginVersion = "8.10.0"
     private val manager = HealthManager()
     private val workoutWriter = WorkoutWriter()
+
+    override fun load() {
+        super.load()
+        WorkoutWriter.initVersionStore(context)
+    }
     private val sampleDeleter = SampleDeleter()
     private val pluginScope = CoroutineScope(
         SupervisorJob() + Dispatchers.Main.immediate +
@@ -306,10 +311,10 @@ class HealthPlugin : Plugin() {
             call.reject("clientRecordId must not be blank")
             return
         }
-        if (clientRecordId != null && WorkoutWriter.isReservedCompanionClientRecordId(clientRecordId)) {
+        if (clientRecordId != null && WorkoutWriter.isReservedCompanionClientRecordId(dataType, clientRecordId)) {
             call.reject(
                 "clientRecordId must not end with a workout companion suffix " +
-                    "(:distance, :energy, :hr, :route, optionally followed by :<n>): $clientRecordId"
+                    "(:distance, :energy, :hr, :route, optionally followed by :<n>), also once scoped by data type: $clientRecordId"
             )
             return
         }

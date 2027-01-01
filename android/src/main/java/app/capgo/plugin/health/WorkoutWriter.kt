@@ -1,6 +1,9 @@
 package app.capgo.plugin.health
 
+import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
+import android.os.RemoteException
 import android.util.Log
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
@@ -500,6 +503,14 @@ class WorkoutWriter {
             RESERVED_COMPANION_ID.containsMatchIn(clientRecordId)
 
         /**
+         * Same check on the id as stored for [dataType] ([scopeClientRecordId]): a `distance` sample with
+         * id `distance` is stored as `distance:distance`, the companion id of a workout named `distance`.
+         */
+        internal fun isReservedCompanionClientRecordId(dataType: HealthDataType, clientRecordId: String): Boolean =
+            isReservedCompanionClientRecordId(clientRecordId) ||
+                isReservedCompanionClientRecordId(scopeClientRecordId(dataType, clientRecordId))
+
+        /**
          * Deletes the companion records with [clientRecordIds] of [recordClass] that exist, and only those.
          *
          * On Android 14+, ids are resolved with [existingClientRecordIds] (full app history). Below that,
@@ -544,12 +555,25 @@ class WorkoutWriter {
             }
         }
 
+        /**
+         * Deletes one companion older than the readable window. A missing id (Android 13 and lower report
+         * it as [RemoteException], newer versions may use [IllegalArgumentException]) is skipped so the
+         * remaining companions are still cleaned up.
+         */
         private suspend fun deleteCompanionRecordById(
             client: HealthConnectClient,
             recordClass: KClass<out Record>,
             clientRecordId: String,
         ) {
-            client.deleteRecords(recordClass, emptyList(), listOf(clientRecordId))
+            try {
+                client.deleteRecords(recordClass, emptyList(), listOf(clientRecordId))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: IllegalArgumentException) {
+                Log.d(TAG, "Skipped missing ${recordClass.simpleName} companion: ${e.message}")
+            } catch (e: RemoteException) {
+                Log.d(TAG, "Skipped missing ${recordClass.simpleName} companion: ${e.message}")
+            }
         }
 
         private suspend fun existingClientRecordIds(
@@ -591,6 +615,20 @@ class WorkoutWriter {
         }
 
         private var lastRecordVersion = 0L
+        private var versionStore: SharedPreferences? = null
+        private const val VERSION_STORE_NAME = "app.capgo.plugin.health.record_version"
+        private const val VERSION_STORE_KEY = "lastRecordVersion"
+
+        /**
+         * Persists the last handed-out `clientRecordVersion`, so a save after an app restart with the
+         * clock moved back still gets a higher version than the record it replaces.
+         */
+        @Synchronized
+        internal fun initVersionStore(context: Context) {
+            val store = context.applicationContext.getSharedPreferences(VERSION_STORE_NAME, Context.MODE_PRIVATE)
+            versionStore = store
+            lastRecordVersion = maxOf(lastRecordVersion, store.getLong(VERSION_STORE_KEY, 0L))
+        }
 
         /**
          * `clientRecordVersion` for a save (saveWorkout and saveSample): the current time in
@@ -601,6 +639,7 @@ class WorkoutWriter {
         @Synchronized
         internal fun nextRecordVersion(): Long {
             lastRecordVersion = maxOf(System.currentTimeMillis(), lastRecordVersion + 1)
+            versionStore?.edit()?.putLong(VERSION_STORE_KEY, lastRecordVersion)?.apply()
             return lastRecordVersion
         }
 
