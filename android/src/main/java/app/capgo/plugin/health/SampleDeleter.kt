@@ -1,5 +1,6 @@
 package app.capgo.plugin.health
 
+import android.os.Build
 import android.os.RemoteException
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.permission.HealthPermission
@@ -50,6 +51,16 @@ class SampleDeleter {
         val platformIds = idList(options, "platformIds")
         if (clientRecordIds.isEmpty() && platformIds.isEmpty()) {
             throw IllegalArgumentException("Provide at least one id in clientRecordIds or platformIds")
+        }
+        // A standalone id that is stored as a workout companion id once scoped by data type (distance
+        // `distance` -> `distance:distance`) would delete that workout's companion; saveSample rejects it too.
+        HealthDataType.from(dataType)?.let { type ->
+            clientRecordIds.firstOrNull { WorkoutWriter.isReservedCompanionClientRecordId(type, it) }?.let {
+                throw IllegalArgumentException(
+                    "clientRecordIds must not contain workout companion ids " +
+                        "(:distance, :energy, :hr, :route, optionally followed by :<n>), also once scoped by data type: $it"
+                )
+            }
         }
         val count = clientRecordIds.size + platformIds.size
         if (count > MAX_IDS) {
@@ -114,10 +125,12 @@ class SampleDeleter {
      * Batch delete first; per-id fallback only when the batch fails on missing records.
      *
      * Missing-id behavior: ids that match no record are skipped, and the other requested ids are still
-     * deleted. Android 14+ ignores missing ids (or reports [IllegalArgumentException]); Android 13 and
-     * lower report them as [RemoteException], the same type Health Connect uses for IPC and transport
-     * failures. To tell them apart, a [RemoteException] is only treated as a missing id when a follow-up
-     * Health Connect call ([transportAlive]) succeeds; otherwise the original exception propagates.
+     * deleted. Android 14+ ignores missing ids (or reports [IllegalArgumentException]), so a
+     * [RemoteException] there always propagates. Android 13 and lower report missing ids as
+     * [RemoteException], the same type Health Connect uses for IPC and transport failures; there a
+     * [RemoteException] is treated as a missing id only when a follow-up Health Connect call
+     * ([transportAlive]) succeeds, otherwise the original exception propagates. This is best effort:
+     * Health Connect gives no way to confirm absence on those versions.
      */
     private suspend fun deleteIds(
         client: HealthConnectClient,
@@ -134,7 +147,8 @@ class SampleDeleter {
         } catch (e: CancellationException) {
             throw e
         } catch (e: RemoteException) {
-            if (!transportAlive(client)) {
+            // Android 14+ ignores missing ids, so a RemoteException there is a real failure.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE || !transportAlive(client)) {
                 throw e
             }
         } catch (_: IllegalArgumentException) {
@@ -147,7 +161,9 @@ class SampleDeleter {
         clientRecordIds.forEach { id ->
             deleteId(client, recordClass, platformId = null, clientRecordId = id)?.let { remoteFailure = it }
         }
-        remoteFailure?.let { if (!transportAlive(client)) throw it }
+        remoteFailure?.let {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE || !transportAlive(client)) throw it
+        }
     }
 
     /** Returns the [RemoteException] of a failed single-id delete (missing id or IPC failure), else null. */
