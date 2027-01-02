@@ -210,10 +210,7 @@ class HealthManager {
                 )
                 samples.add(record.time to payload)
             }
-            // A HeartRateRecord holds many samples and records can overlap, so a record
-            // fetch cap could hide the newest sample. Read the whole (bounded) range and
-            // let the shared sort/take(limit) below cap the emitted samples.
-            HealthDataType.HEART_RATE -> readRecords(client, HeartRateRecord::class, startTime, endTime, 0, ascending) { record ->
+            HealthDataType.HEART_RATE -> readRecords(client, HeartRateRecord::class, startTime, endTime, limit, ascending) { record ->
                 record.samples.forEach { sample ->
                     val payload = createSamplePayload(
                         dataType,
